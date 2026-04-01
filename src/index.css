@@ -1,0 +1,203 @@
+/**
+ * 全局样式文件
+ * 
+ * 使用 Tailwind CSS 指令：
+ * 1. @tailwind base - 基础样式重置（类似 normalize.css）
+ * 2. @tailwind components - 组件类（可自定义）
+ * 3. @tailwind utilities - 工具类（原子化 CSS）
+ * 
+ * 自定义样式：
+ * - 滚动条样式
+ * - 表格样式
+ * - 通用动画
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========== 基础样式 ========== */
+
+/* 全局字体和背景色 */
+body {
+  @apply font-sans antialiased;
+  background-color: #f0f2f5;
+  color: #1f2937;
+}
+
+/* 根元素占满全屏 */
+#root {
+  @apply h-screen w-screen;
+}
+
+/* ========== 滚动条样式（WebKit 浏览器） ========== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-slate-100 rounded;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 rounded hover:bg-slate-400;
+}
+
+::-webkit-scrollbar-corner {
+  @apply bg-slate-100;
+}
+
+/* ========== 表格样式 ========== */
+
+table {
+  @apply w-full border-collapse;
+}
+
+th {
+  @apply bg-slate-50 text-left text-sm font-semibold text-slate-700 px-4 py-3;
+}
+
+td {
+  @apply px-4 py-3 text-sm border-t border-slate-200;
+}
+
+tr:hover td {
+  @apply bg-slate-50;
+}
+
+/* ========== 输入框样式 ========== */
+
+input[type="text"],
+input[type="file"],
+textarea,
+select {
+  @apply w-full px-3 py-2 border border-slate-300 rounded-md text-sm
+         focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+         disabled:bg-slate-100 disabled:cursor-not-allowed;
+}
+
+/* ========== 按钮样式 ========== */
+
+button {
+  @apply cursor-pointer transition-colors duration-200
+         focus:outline-none focus:ring-2 focus:ring-offset-2;
+}
+
+button:disabled {
+  @apply opacity-50 cursor-not-allowed;
+}
+
+/* ========== 通用动画 ========== */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* 动画工具类 */
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s ease-out;
+}
+
+.animate-pulse-slow {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ========== 加载状态 ========== */
+
+.loading-spinner {
+  @apply animate-spin h-5 w-5 text-blue-500;
+}
+
+/* ========== 状态徽章 ========== */
+
+.badge-success {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800;
+}
+
+.badge-error {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800;
+}
+
+.badge-warning {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800;
+}
+
+.badge-info {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800;
+}
+
+/* ========== 卡片阴影 ========== */
+
+.card-shadow {
+  @apply shadow-md hover:shadow-lg transition-shadow duration-300;
+}
+
+/* ========== 渐变背景 ========== */
+
+.gradient-primary {
+  @apply bg-gradient-to-r from-blue-500 to-purple-600;
+}
+
+.gradient-success {
+  @apply bg-gradient-to-r from-green-500 to-emerald-600;
+}
+
+.gradient-danger {
+  @apply bg-gradient-to-r from-red-500 to-rose-600;
+}
+
+/* ========== 文本截断 ========== */
+
+.truncate {
+  @apply overflow-hidden text-ellipsis whitespace-nowrap;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ========== 打印样式 ========== */
+
+@media print {
+  body {
+    @apply bg-white;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,31 @@
+# FastAPI 框架及服务器
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# 数据处理
+pandas>=2.0.0
+geopandas>=0.14.0
+numpy>=1.24.0
+
+# Excel 处理
+openpyxl>=3.1.0
+xlsxwriter>=3.1.0
+
+# 数据验证
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# 空间数据处理
+fiona>=1.9.0
+shapely>=2.0.0
+
+# 工具库
+python-dotenv>=1.0.0
+loguru>=0.7.0
+
+# PDF/报告生成
+reportlab>=4.0.0
+
+# 编码处理
+chardet>=5.2.0

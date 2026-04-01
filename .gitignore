@@ -1,0 +1,50 @@
+# 依赖
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# 构建输出
+dist/
+dist-electron/
+release/
+*.log
+
+# 开发工具
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 临时文件
+*.tmp
+*.temp
+/tmp/
+
+# Python 虚拟环境
+venv/
+env/
+.venv/
+
+# 测试覆盖率
+coverage/
+.coverage
+htmlcov/
+
+# Electron 构建
+*.dmg
+*.exe
+*.AppImage
+*.deb
+*.rpm

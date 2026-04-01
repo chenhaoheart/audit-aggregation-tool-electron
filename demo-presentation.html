@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>审核汇集工具 - 项目演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .slide-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            background: white;
+        }
+        
+        .slide.active {
+            opacity: 1;
+            z-index: 1;
+        }
+        
+        .slide-title {
+            font-size: 72px;
+            font-weight: bold;
+            color: #1e3a8a;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .slide-subtitle {
+            font-size: 32px;
+            color: #64748b;
+            text-align: center;
+            line-height: 1.6;
+        }
+        
+        .content-list {
+            font-size: 28px;
+            line-height: 2;
+            color: #334155;
+            max-width: 1200px;
+        }
+        
+        .content-list li {
+            margin-bottom: 20px;
+            list-style: none;
+            padding-left: 40px;
+            position: relative;
+        }
+        
+        .content-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+        }
+        
+        .content-list li.bold {
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+        
+        .content-list li.bold:before {
+            content: "●";
+            color: #3b82f6;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            width: 100%;
+            max-width: 1400px;
+        }
+        
+        .feature-card {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border-radius: 20px;
+            padding: 40px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+        }
+        
+        .feature-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .feature-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .feature-desc {
+            font-size: 20px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            max-width: 1200px;
+            border-collapse: collapse;
+            font-size: 24px;
+            margin-top: 40px;
+        }
+        
+        .comparison-table th {
+            background: #3b82f6;
+            color: white;
+            padding: 20px;
+            text-align: left;
+        }
+        
+        .comparison-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .comparison-table tr:nth-child(even) {
+            background: #f0f9ff;
+        }
+        
+        .architecture-layer {
+            width: 100%;
+            max-width: 1000px;
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .layer-electron {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .layer-react {
+            background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+        }
+        
+        .layer-fastapi {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        }
+        
+        .nav-dots {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .dot.active {
+            background: white;
+            transform: scale(1.3);
+        }
+        
+        .nav-buttons {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+        }
+        
+        .nav-buttons.left {
+            left: 20px;
+        }
+        
+        .nav-buttons.right {
+            right: 20px;
+        }
+        
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            font-size: 32px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.1);
+        }
+        
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.3s;
+            z-index: 1000;
+        }
+        
+        .slide-number {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            color: white;
+            font-size: 18px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <div class="slide-container">
+        <!-- Slide 1: 标题页 -->
+        <div class="slide active" id="slide1">
+            <h1 class="slide-title">🌏 审核汇集工具</h1>
+            <p class="slide-subtitle">
+                Electron + React + FastAPI 架构迁移<br>
+                从 PySide6 到现代化 Web 技术栈
+            </p>
+            <p style="margin-top: 60px; font-size: 24px; color: #94a3b8;">
+                2026 年 4 月
+            </p>
+        </div>
+        
+        <!-- Slide 2: 项目概述 -->
+        <div class="slide">
+            <h1 class="slide-title">项目概述</h1>
+            <ul class="content-list" style="margin-top: 40px;">
+                <li class="bold">项目名称：审核汇集工具</li>
+                <li>原架构：PySide6 桌面应用</li>
+                <li>新架构：Electron + React + FastAPI</li>
+                <li style="margin-top: 40px;" class="bold">核心功能：</li>
+                <li>🔍 空间数据检查 - 验证 SHP 文件与水系数据匹配</li>
+                <li>📊 成果报表展示 - 加载、展示 Excel 报表</li>
+                <li>🛠️ SHP 属性格式化 - 批量格式化属性表</li>
+            </ul>
+        </div>
+        
+        <!-- Slide 3: 架构对比 -->
+        <div class="slide">
+            <h1 class="slide-title">架构对比：PySide6 vs Electron</h1>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>对比项</th>
+                        <th>PySide6 (原架构)</th>
+                        <th>Electron (新架构)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>跨平台支持</strong></td>
+                        <td>Windows only</td>
+                        <td style="color: #16a34a;">Windows/macOS/Linux</td>
+                    </tr>
+                    <tr>
+                        <td><strong>UI 框架</strong></td>
+                        <td>Qt Widgets</td>
+                        <td style="color: #16a34a;">React 18 + TypeScript</td>
+                    </tr>
+                    <tr>
+                        <td><strong>样式系统</strong></td>
+                        <td>Qt Stylesheet</td>
+                        <td style="color: #16a34a;">Tailwind CSS</td>
+                    </tr>
+                    <tr>
+                        <td><strong>打包体积</strong></td>
+                        <td>~200MB</td>
+                        <td style="color: #16a34a;">~100MB</td>
+                    </tr>
+                    <tr>
+                        <td><strong>开发生态</strong></td>
+                        <td>Python 生态</td>
+                        <td style="color: #16a34a;">Web 生态 (npm)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Slide 4: 技术架构 -->
+        <div class="slide">
+            <h1 class="slide-title">技术架构</h1>
+            <div class="architecture-layer layer-electron">
+                Electron 主进程<br>
+                <span style="font-size: 18px; font-weight: normal;">窗口管理、IPC 通信、生命周期</span>
+            </div>
+            <div style="font-size: 40px; color: #94a3b8;">↓</div>
+            <div class="architecture-layer layer-react">
+                React 渲染进程<br>
+                <span style="font-size: 18px; font-weight: normal;">组件化 UI、状态管理、用户交互</span>
+            </div>
+            <div style="font-size: 40px; color: #94a3b8;">↓</div>
+            <div class="architecture-layer layer-fastapi">
+                FastAPI 后端<br>
+                <span style="font-size: 18px; font-weight: normal;">业务逻辑、数据处理、API 接口</span>
+            </div>
+        </div>
+        
+        <!-- Slide 5: 技术栈 -->
+        <div class="slide">
+            <h1 class="slide-title">技术栈详解</h1>
+            <div class="grid-2" style="margin-top: 40px;">
+                <div class="feature-card" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-title">Electron 28.0</div>
+                    <div class="feature-desc">跨平台桌面应用容器<br>集成 Chromium + Node.js</div>
+                </div>
+                <div class="feature-card" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                    <div class="feature-icon">⚛️</div>
+                    <div class="feature-title">React 18 + TS</div>
+                    <div class="feature-desc">组件化 UI 开发<br>类型安全、状态管理</div>
+                </div>
+                <div class="feature-card" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);">
+                    <div class="feature-icon">🚀</div>
+                    <div class="feature-title">FastAPI</div>
+                    <div class="feature-desc">高性能 RESTful API<br>自动文档、异步支持</div>
+                </div>
+                <div class="feature-card" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);">
+                    <div class="feature-icon">🎨</div>
+                    <div class="feature-title">Tailwind + Vite</div>
+                    <div class="feature-desc">原子化 CSS、极速构建<br>热更新、优化打包</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 6: 核心功能 -->
+        <div class="slide">
+            <h1 class="slide-title">核心功能</h1>
+            <div class="grid-2" style="margin-top: 40px;">
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <div class="feature-title">空间数据检查</div>
+                    <div class="feature-desc">
+                        水系匹配验证<br>
+                        SHP 文件校验<br>
+                        Excel 报告导出
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-title">成果报表</div>
+                    <div class="feature-desc">
+                        3 个附表加载<br>
+                        数据筛选展示<br>
+                        质量检查
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛠️</div>
+                    <div class="feature-title">SHP 格式化</div>
+                    <div class="feature-desc">
+                        字段映射配置<br>
+                        批量处理<br>
+                        ArcGIS 集成
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <div class="feature-title">跨平台</div>
+                    <div class="feature-desc">
+                        Windows/macOS/Linux<br>
+                        一致体验<br>
+                        现代化 UI
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 7: 项目结构 -->
+        <div class="slide">
+            <h1 class="slide-title">项目结构</h1>
+            <ul class="content-list" style="margin-top: 40px;">
+                <li class="bold">总文件数：28 个</li>
+                <li>总代码量：~120KB</li>
+                <li style="margin-top: 40px;" class="bold">目录结构：</li>
+                <li>📁 electron/ - Electron 主进程 (3 个文件)</li>
+                <li>📁 src/ - React 前端源码 (12 个文件)</li>
+                <li>📁 backend/ - FastAPI 后端 (10 个文件)</li>
+                <li>📄 配置文件 - package.json 等 (7 个文件)</li>
+                <li>📄 文档 - README.md 等 (4 个文件)</li>
+            </ul>
+        </div>
+        
+        <!-- Slide 8: 开发指南 -->
+        <div class="slide">
+            <h1 class="slide-title">开发指南</h1>
+            <ul class="content-list" style="margin-top: 40px;">
+                <li class="bold">安装依赖：</li>
+                <li style="font-family: monospace; background: #f1f5f9; padding: 10px 20px; border-radius: 8px;">npm install</li>
+                <li style="font-family: monospace; background: #f1f5f9; padding: 10px 20px; border-radius: 8px;">pip install -r requirements.txt</li>
+                <li style="margin-top: 40px;" class="bold">启动开发：</li>
+                <li style="font-family: monospace; background: #f1f5f9; padding: 10px 20px; border-radius: 8px;">终端 1: cd backend && python main.py</li>
+                <li style="font-family: monospace; background: #f1f5f9; padding: 10px 20px; border-radius: 8px;">终端 2: npm run electron:dev</li>
+                <li style="margin-top: 40px;" class="bold">生产打包：</li>
+                <li style="font-family: monospace; background: #f1f5f9; padding: 10px 20px; border-radius: 8px;">npm run electron:build:win</li>
+            </ul>
+        </div>
+        
+        <!-- Slide 9: 项目成果 -->
+        <div class="slide">
+            <h1 class="slide-title">项目成果</h1>
+            <ul class="content-list" style="margin-top: 40px;">
+                <li style="color: #16a34a;">✅ 架构文档完成</li>
+                <li style="margin-left: 40px; color: #64748b;">已上传飞书知识库</li>
+                <li style="color: #16a34a; margin-top: 30px;">✅ 完整项目代码</li>
+                <li style="margin-left: 40px; color: #64748b;">28 个文件，~120KB 代码</li>
+                <li style="color: #16a34a; margin-top: 30px;">✅ 详细注释文档</li>
+                <li style="margin-left: 40px; color: #64748b;">每个文件都有功能说明</li>
+                <li style="color: #16a34a; margin-top: 30px;">✅ 快速开始指南</li>
+                <li style="margin-left: 40px; color: #64748b;">README.md 包含使用说明</li>
+            </ul>
+        </div>
+        
+        <!-- Slide 10: 结束页 -->
+        <div class="slide">
+            <h1 class="slide-title">感谢观看</h1>
+            <p class="slide-subtitle" style="margin-top: 60px;">
+                Q & A
+            </p>
+            <p style="margin-top: 80px; font-size: 24px; color: #64748b;">
+                📁 项目地址：<br>
+                <span style="font-family: monospace; color: #3b82f6;">
+                    /Users/chenhao/github_pro/audit-aggregation-tool-electron
+                </span>
+            </p>
+            <p style="margin-top: 40px; font-size: 20px; color: #94a3b8;">
+                📄 飞书文档：https://www.feishu.cn/wiki/THMjw7F14ij1C7kC8FIcHH9knte
+            </p>
+        </div>
+    </div>
+    
+    <!-- 导航按钮 -->
+    <div class="nav-buttons left">
+        <button class="nav-btn" onclick="prevSlide()">❮</button>
+    </div>
+    <div class="nav-buttons right">
+        <button class="nav-btn" onclick="nextSlide()">❯</button>
+    </div>
+    
+    <!-- 导航点 -->
+    <div class="nav-dots" id="navDots"></div>
+    
+    <!-- 页码 -->
+    <div class="slide-number" id="slideNumber">1 / 10</div>
+    
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 10;
+        
+        function updateSlide() {
+            // 更新幻灯片显示
+            document.querySelectorAll('.slide').forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index + 1 === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+            
+            // 更新导航点
+            document.querySelectorAll('.dot').forEach((dot, index) => {
+                dot.classList.remove('active');
+                if (index + 1 === currentSlide) {
+                    dot.classList.add('active');
+                }
+            });
+            
+            // 更新进度条
+            const progress = (currentSlide / totalSlides) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            // 更新页码
+            document.getElementById('slideNumber').textContent = 
+                `${currentSlide} / ${totalSlides}`;
+        }
+        
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+        
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+        
+        function goToSlide(n) {
+            currentSlide = n;
+            updateSlide();
+        }
+        
+        // 初始化导航点
+        const dotsContainer = document.getElementById('navDots');
+        for (let i = 1; i <= totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot' + (i === 1 ? ' active' : '');
+            dot.onclick = () => goToSlide(i);
+            dotsContainer.appendChild(dot);
+        }
+        
+        // 键盘导航
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+        
+        // 初始化
+        updateSlide();
+    </script>
+</body>
+</html>
